@@ -2,11 +2,11 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Olassistant - Hitung Cuan</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
         body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px; color: white; }
         .container { max-width: 400px; margin: 0 auto; }
         .header { text-align: center; margin-bottom: 30px; }
@@ -19,8 +19,10 @@
         .form-group label { display: block; margin-bottom: 8px; font-weight: 600; color: #555; font-size: 14px; }
         .form-group input { width: 100%; padding: 12px 15px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 16px; }
         .form-group input:focus { outline: none; border-color: #667eea; }
-        .btn-calculate { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); color: white; border: none; padding: 15px; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 10px; }
+        .btn-calculate { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); color: white; border: none; padding: 15px; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+        .btn-calculate:active { transform: scale(0.98); opacity: 0.9; }
         .btn-back { background: #95a5a6; color: white; border: none; padding: 10px; border-radius: 8px; cursor: pointer; margin-top: 10px; width: 100%; }
+        .btn-back:active { transform: scale(0.98); }
     </style>
 </head>
 <body>
@@ -30,94 +32,184 @@
             <p>Asisten Hitung Cuan Bisnis</p>
         </div>
         
+        <!-- MENU UTAMA -->
         <div id="mainMenu" class="card">
             <div class="menu-title">📋 Pilih Fitur</div>
             <button class="feature-btn" onclick="showForm('diskon')">🏷️ Hitung Diskon</button>
             <button class="feature-btn" onclick="showForm('jual')">💰 Tentukan Harga Jual</button>
             <button class="feature-btn" onclick="showForm('cuan')">💸 Cek Untung/Rugi</button>
-            <button class="feature-btn" onclick="showForm('bep')"> Kapan Balik Modal</button>
+            <button class="feature-btn" onclick="showForm('bep')">📊 Kapan Balik Modal</button>
             <button class="feature-btn" onclick="showForm('margin')">📈 Cek Persen Untung</button>
             <button class="feature-btn" onclick="showForm('target')">🎯 Target Jualan</button>
         </div>
         
+        <!-- FORM DISKON -->
         <div id="formDiskon" class="card" style="display:none;">
             <div class="menu-title">🏷️ Hitung Diskon</div>
-            <div class="form-group"><label>Harga Asli (Rp)</label><input type="number" id="diskonHarga"></div>
-            <div class="form-group"><label>Diskon (%)</label><input type="number" id="diskonPersen"></div>
-            <button class="btn-calculate" onclick="sendToBot('diskon')"> Hitung Sekarang</button>
+            <div class="form-group">
+                <label>Harga Asli (Rp)</label>
+                <input type="number" id="diskonHarga" placeholder="Contoh: 100000">
+            </div>
+            <div class="form-group">
+                <label>Diskon (%)</label>
+                <input type="number" id="diskonPersen" placeholder="Contoh: 20">
+            </div>
+            <button class="btn-calculate" onclick="sendToBot('diskon')">🔥 Hitung Sekarang</button>
             <button class="btn-back" onclick="backToMenu()">↩️ Kembali</button>
         </div>
 
+        <!-- FORM JUAL -->
         <div id="formJual" class="card" style="display:none;">
             <div class="menu-title">💰 Tentukan Harga Jual</div>
-            <div class="form-group"><label>Modal (Rp)</label><input type="number" id="jualModal"></div>
-            <div class="form-group"><label>Target Untung (%)</label><input type="number" id="jualUntung"></div>
+            <div class="form-group">
+                <label>Modal (Rp)</label>
+                <input type="number" id="jualModal" placeholder="Contoh: 50000">
+            </div>
+            <div class="form-group">
+                <label>Target Untung (%)</label>
+                <input type="number" id="jualUntung" placeholder="Contoh: 20">
+            </div>
             <button class="btn-calculate" onclick="sendToBot('jual')">🔥 Hitung Sekarang</button>
             <button class="btn-back" onclick="backToMenu()">↩️ Kembali</button>
         </div>
 
+        <!-- FORM CUAN -->
         <div id="formCuan" class="card" style="display:none;">
-            <div class="menu-title"> Cek Untung/Rugi</div>
-            <div class="form-group"><label>Modal (Rp)</label><input type="number" id="cuanModal"></div>
-            <div class="form-group"><label>Harga Jual (Rp)</label><input type="number" id="cuanJual"></div>
+            <div class="menu-title">💸 Cek Untung/Rugi</div>
+            <div class="form-group">
+                <label>Modal (Rp)</label>
+                <input type="number" id="cuanModal" placeholder="Contoh: 50000">
+            </div>
+            <div class="form-group">
+                <label>Harga Jual (Rp)</label>
+                <input type="number" id="cuanJual" placeholder="Contoh: 65000">
+            </div>
             <button class="btn-calculate" onclick="sendToBot('cuan')">🔥 Hitung Sekarang</button>
             <button class="btn-back" onclick="backToMenu()">↩️ Kembali</button>
         </div>
 
+        <!-- FORM BEP -->
         <div id="formBep" class="card" style="display:none;">
-            <div class="menu-title"> Kapan Balik Modal</div>
-            <div class="form-group"><label>Modal Total (Rp)</label><input type="number" id="bepModal"></div>
-            <div class="form-group"><label>Harga Jual per Item (Rp)</label><input type="number" id="bepHarga"></div>
+            <div class="menu-title">📊 Kapan Balik Modal</div>
+            <div class="form-group">
+                <label>Modal Total (Rp)</label>
+                <input type="number" id="bepModal" placeholder="Contoh: 1000000">
+            </div>
+            <div class="form-group">
+                <label>Harga Jual per Item (Rp)</label>
+                <input type="number" id="bepHarga" placeholder="Contoh: 50000">
+            </div>
             <button class="btn-calculate" onclick="sendToBot('bep')">🔥 Hitung Sekarang</button>
             <button class="btn-back" onclick="backToMenu()">↩️ Kembali</button>
         </div>
 
+        <!-- FORM MARGIN -->
         <div id="formMargin" class="card" style="display:none;">
-            <div class="menu-title"> Cek Persen Untung</div>
-            <div class="form-group"><label>Modal (Rp)</label><input type="number" id="marginModal"></div>
-            <div class="form-group"><label>Harga Jual (Rp)</label><input type="number" id="marginJual"></div>
+            <div class="menu-title">📈 Cek Persen Untung</div>
+            <div class="form-group">
+                <label>Modal (Rp)</label>
+                <input type="number" id="marginModal" placeholder="Contoh: 50000">
+            </div>
+            <div class="form-group">
+                <label>Harga Jual (Rp)</label>
+                <input type="number" id="marginJual" placeholder="Contoh: 75000">
+            </div>
             <button class="btn-calculate" onclick="sendToBot('margin')">🔥 Hitung Sekarang</button>
             <button class="btn-back" onclick="backToMenu()">↩️ Kembali</button>
         </div>
 
+        <!-- FORM TARGET -->
         <div id="formTarget" class="card" style="display:none;">
             <div class="menu-title">🎯 Target Jualan</div>
-            <div class="form-group"><label>Target Profit (Rp)</label><input type="number" id="targetProfit"></div>
-            <div class="form-group"><label>Profit per Item (Rp)</label><input type="number" id="targetPerItem"></div>
-            <button class="btn-calculate" onclick="sendToBot('target')"> Hitung Sekarang</button>
-            <button class="btn-back" onclick="backToMenu()">️ Kembali</button>
+            <div class="form-group">
+                <label>Target Profit (Rp)</label>
+                <input type="number" id="targetProfit" placeholder="Contoh: 1000000">
+            </div>
+            <div class="form-group">
+                <label>Profit per Item (Rp)</label>
+                <input type="number" id="targetPerItem" placeholder="Contoh: 10000">
+            </div>
+            <button class="btn-calculate" onclick="sendToBot('target')">🔥 Hitung Sekarang</button>
+            <button class="btn-back" onclick="backToMenu()">↩️ Kembali</button>
         </div>
     </div>
     
     <script>
+        // Initialize Telegram WebApp
         const tg = window.Telegram.WebApp;
+        tg.ready();
         tg.expand();
         
+        let currentFeature = '';
+        
         function showForm(feature) {
+            // Hide main menu
             document.getElementById('mainMenu').style.display = 'none';
-            document.getElementById('form' + feature.charAt(0).toUpperCase() + feature.slice(1)).style.display = 'block';
+            
+            // Show selected form
+            const formId = 'form' + feature.charAt(0).toUpperCase() + feature.slice(1);
+            document.getElementById(formId).style.display = 'block';
+            
+            currentFeature = feature;
         }
         
         function backToMenu() {
-            document.querySelectorAll('.card').forEach(card => { if (card.id !== 'mainMenu') card.style.display = 'none'; });
+            // Hide all forms
+            const forms = ['formDiskon', 'formJual', 'formCuan', 'formBep', 'formMargin', 'formTarget'];
+            forms.forEach(formId => {
+                document.getElementById(formId).style.display = 'none';
+            });
+            
+            // Show main menu
             document.getElementById('mainMenu').style.display = 'block';
         }
         
         function sendToBot(feature) {
-            let v1 = '', v2 = '';
-            if (feature === 'diskon') { v1 = document.getElementById('diskonHarga').value; v2 = document.getElementById('diskonPersen').value; }
-            else if (feature === 'jual') { v1 = document.getElementById('jualModal').value; v2 = document.getElementById('jualUntung').value; }
-            else if (feature === 'cuan') { v1 = document.getElementById('cuanModal').value; v2 = document.getElementById('cuanJual').value; }
-            else if (feature === 'bep') { v1 = document.getElementById('bepModal').value; v2 = document.getElementById('bepHarga').value; }
-            else if (feature === 'margin') { v1 = document.getElementById('marginModal').value; v2 = document.getElementById('marginJual').value; }
-            else if (feature === 'target') { v1 = document.getElementById('targetProfit').value; v2 = document.getElementById('targetPerItem').value; }
+            let v1 = '';
+            let v2 = '';
+            let cmd = '';
             
-            if (!v1 || !v2) { tg.showAlert('Mohon isi semua field!'); return; }
+            // Get values based on feature
+            if (feature === 'diskon') {
+                v1 = document.getElementById('diskonHarga').value;
+                v2 = document.getElementById('diskonPersen').value;
+                cmd = `/diskon ${v1} ${v2}`;
+            }
+            else if (feature === 'jual') {
+                v1 = document.getElementById('jualModal').value;
+                v2 = document.getElementById('jualUntung').value;
+                cmd = `/jual ${v1} ${v2}`;
+            }
+            else if (feature === 'cuan') {
+                v1 = document.getElementById('cuanModal').value;
+                v2 = document.getElementById('cuanJual').value;
+                cmd = `/cuan ${v1} ${v2}`;
+            }
+            else if (feature === 'bep') {
+                v1 = document.getElementById('bepModal').value;
+                v2 = document.getElementById('bepHarga').value;
+                cmd = `/bep ${v1} ${v2}`;
+            }
+            else if (feature === 'margin') {
+                v1 = document.getElementById('marginModal').value;
+                v2 = document.getElementById('marginJual').value;
+                cmd = `/margin ${v1} ${v2}`;
+            }
+            else if (feature === 'target') {
+                v1 = document.getElementById('targetProfit').value;
+                v2 = document.getElementById('targetPerItem').value;
+                cmd = `/target ${v1} ${v2}`;
+            }
             
-            // Kirim payload ke bot
-            const payload = `CALCULATE:${feature}:${v1}:${v2}`;
-            console.log("Sending to bot:", payload);
-            tg.sendData(payload);
+            // Validation
+            if (!v1 || !v2) {
+                tg.showAlert('Mohon isi semua field!');
+                return;
+            }
+            
+            // Send data to bot
+            console.log('Sending command:', cmd);
+            tg.sendData(cmd);
         }
     </script>
 </body>
