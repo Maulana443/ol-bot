@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Olassistant - Hitung Cuan</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: white;
+        }
+        
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 15px;
+            color: #333;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .menu-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #667eea;
+            text-align: center;
+        }
+        
+        .feature-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            width: 100%;
+            transition: transform 0.2s;
+        }
+        
+        .feature-btn:active {
+            transform: scale(0.98);
+        }
+        
+        .feature-btn.active {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+            font-size: 14px;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn-calculate {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        .result-box {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .result-box.show {
+            display: block;
+            animation: slideUp 0.3s ease;
+        }
+        
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .result-text {
+            font-size: 15px;
+            line-height: 1.6;
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        .btn-send {
+            background: #38ef7d;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        .btn-back {
+            background: #95a5a6;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 10px;
+            width: 100%;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            display: none;
+        }
+        
+        .loading.show {
+            display: block;
+        }
+        
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 Olassistant</h1>
+            <p>Asisten Hitung Cuan Bisnis</p>
+        </div>
+        
+        <!-- MENU UTAMA -->
+        <div id="mainMenu" class="card">
+            <div class="menu-title">📋 Pilih Fitur</div>
+            <button class="feature-btn" onclick="showForm('diskon')">🏷️ Hitung Diskon</button>
+            <button class="feature-btn" onclick="showForm('jual')">💰 Tentukan Harga Jual</button>
+            <button class="feature-btn" onclick="showForm('cuan')">💸 Cek Untung/Rugi</button>
+            <button class="feature-btn" onclick="showForm('bep')">📊 Kapan Balik Modal</button>
+            <button class="feature-btn" onclick="showForm('margin')">📈 Cek Persen Untung</button>
+            <button class="feature-btn" onclick="showForm('target')">🎯 Target Jualan</button>
+        </div>
+        
+        <!-- FORM DISKON -->
+        <div id="formDiskon" class="card" style="display:none;">
+            <div class="menu-title">🏷️ Hitung Diskon</div>
+            <div class="form-group">
+                <label>Harga Asli (Rp)</label>
+                <input type="number" id="diskonHarga" placeholder="Contoh: 100000">
+            </div>
+            <div class="form-group">
+                <label>Diskon (%)</label>
+                <input type="number" id="diskonPersen" placeholder="Contoh: 20">
+            </div>
+            <button class="btn-calculate" onclick="calculate('diskon')">🔥 Hitung Sekarang</button>
+            <button class="btn-back" onclick="backToMenu()">↩️ Kembali</button>
+        </div>
+        
+        <!-- FORM JUAL -->
+        <div id="formJual" class="card" style="display:none;">
+            <div class="menu-title">💰 Tentukan Harga Jual</div>
+            <div class="form-group">
+                <label>Modal (Rp)</label>
+                <input type="number" id="jualModal" placeholder="Contoh: 50000">
+            </div>
+            <div class="form-group">
+                <label>Target Untung (%)</label>
+                <input type="number" id="jualUntung" placeholder="Contoh: 20">
+            </div>
+            <button class="btn-calculate" onclick="calculate('jual')">🔥 Hitung Sekarang</button>
+            <button class="btn-back" onclick="backToMenu()">↩️ Kembali</button>
+        </div>
+        
+        <!-- FORM CUAN -->
+        <div id="formCuan" class="card" style="display:none;">
+            <div class="menu-title">💸 Cek Untung/Rugi</div>
+            <div class="form-group">
+                <label>Modal (Rp)</label>
+                <input type="number" id="cuanModal" placeholder="Contoh: 50000">
+            </div>
+            <div class="form-group">
+                <label>Harga Jual (Rp)</label>
+                <input type="number" id="cuanJual" placeholder="Contoh: 65000">
+            </div>
+            <button class="btn-calculate" onclick="calculate('cuan')">🔥 Hitung Sekarang</button>
+            <button class="btn-back" onclick="backToMenu()">↩️ Kembali</button>
+        </div>
+        
+        <!-- FORM BEP -->
+        <div id="formBep" class="card" style="display:none;">
+            <div class="menu-title">📊 Kapan Balik Modal</div>
+            <div class="form-group">
+                <label>Modal Total (Rp)</label>
+                <input type="number" id="bepModal" placeholder="Contoh: 1000000">
+            </div>
+            <div class="form-group">
+                <label>Harga Jual per Item (Rp)</label>
+                <input type="number" id="bepHarga" placeholder="Contoh: 50000">
+            </div>
+            <button class="btn-calculate" onclick="calculate('bep')">🔥 Hitung Sekarang</button>
+            <button class="btn-back" onclick="backToMenu()">↩️ Kembali</button>
+        </div>
+        
+        <!-- FORM MARGIN -->
+        <div id="formMargin" class="card" style="display:none;">
+            <div class="menu-title">📈 Cek Persen Untung</div>
+            <div class="form-group">
+                <label>Modal (Rp)</label>
+                <input type="number" id="marginModal" placeholder="Contoh: 50000">
+            </div>
+            <div class="form-group">
+                <label>Harga Jual (Rp)</label>
+                <input type="number" id="marginJual" placeholder="Contoh: 75000">
+            </div>
+            <button class="btn-calculate" onclick="calculate('margin')">🔥 Hitung Sekarang</button>
+            <button class="btn-back" onclick="backToMenu()">↩️ Kembali</button>
+        </div>
+        
+        <!-- FORM TARGET -->
+        <div id="formTarget" class="card" style="display:none;">
+            <div class="menu-title">🎯 Target Jualan</div>
+            <div class="form-group">
+                <label>Target Profit (Rp)</label>
+                <input type="number" id="targetProfit" placeholder="Contoh: 1000000">
+            </div>
+            <div class="form-group">
+                <label>Profit per Item (Rp)</label>
+                <input type="number" id="targetPerItem" placeholder="Contoh: 10000">
+            </div>
+            <button class="btn-calculate" onclick="calculate('target')">🔥 Hitung Sekarang</button>
+            <button class="btn-back" onclick="backToMenu()">↩️ Kembali</button>
+        </div>
+        
+        <!-- LOADING -->
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <p>Sedang menghitung...</p>
+        </div>
+        
+        <!-- HASIL -->
+        <div id="resultBox" class="result-box">
+            <div id="resultText" class="result-text"></div>
+            <button class="btn-send" onclick="sendToChat()">📤 Kirim ke Chat</button>
+            <button class="btn-back" onclick="backToMenu()">🔄 Hitung Lagi</button>
+        </div>
+    </div>
+    
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+        
+        let currentFeature = '';
+        let currentResult = '';
+        
+        function showForm(feature) {
+            document.getElementById('mainMenu').style.display = 'none';
+            document.getElementById('form' + feature.charAt(0).toUpperCase() + feature.slice(1)).style.display = 'block';
+            currentFeature = feature;
+        }
+        
+        function backToMenu() {
+            document.querySelectorAll('.card').forEach(card => {
+                if (card.id !== 'mainMenu') card.style.display = 'none';
+            });
+            document.getElementById('mainMenu').style.display = 'block';
+            document.getElementById('resultBox').classList.remove('show');
+            document.getElementById('loading').classList.remove('show');
+        }
+        
+        async function calculate(feature) {
+            let data = {};
+            
+            if (feature === 'diskon') {
+                data = {
+                    harga: document.getElementById('diskonHarga').value,
+                    persen: document.getElementById('diskonPersen').value
+                };
+            } else if (feature === 'jual') {
+                data = {
+                    modal: document.getElementById('jualModal').value,
+                    persen: document.getElementById('jualUntung').value
+                };
+            } else if (feature === 'cuan') {
+                data = {
+                    modal: document.getElementById('cuanModal').value,
+                    jual: document.getElementById('cuanJual').value
+                };
+            } else if (feature === 'bep') {
+                data = {
+                    modal: document.getElementById('bepModal').value,
+                    harga: document.getElementById('bepHarga').value
+                };
+            } else if (feature === 'margin') {
+                data = {
+                    modal: document.getElementById('marginModal').value,
+                    jual: document.getElementById('marginJual').value
+                };
+            } else if (feature === 'target') {
+                data = {
+                    target: document.getElementById('targetProfit').value,
+                    profit: document.getElementById('targetPerItem').value
+                };
+            }
+            
+            // Validasi
+            for (let key in data) {
+                if (!data[key]) {
+                    tg.showAlert('Mohon isi semua field!');
+                    return;
+                }
+            }
+            
+            // Tampilkan loading
+            document.getElementById('loading').classList.add('show');
+            
+            try {
+                // Kirim ke bot
+                const response = await fetch('/api/calculate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        feature: feature,
+                        data: data
+                    })
+                });
+                
+                const result = await response.json();
+                
+                document.getElementById('loading').classList.remove('show');
+                document.getElementById('resultBox').classList.add('show');
+                document.getElementById('resultText').innerHTML = result.result.replace(/\n/g, '<br>');
+                currentResult = result.result;
+                
+            } catch (error) {
+                document.getElementById('loading').classList.remove('show');
+                tg.showAlert('Terjadi kesalahan. Silakan coba lagi.');
+                console.error(error);
+            }
+        }
+        
+        function sendToChat() {
+            tg.sendData(currentResult);
+            tg.close();
+        }
+    </script>
+</body>
+</html>
